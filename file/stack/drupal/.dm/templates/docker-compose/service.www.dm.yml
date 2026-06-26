@@ -49,4 +49,6 @@ www:
   extra_hosts:
     - "host.docker.internal:host-gateway"
   networks:
-    - dmproxy
+    dmproxy:
+      aliases:
+        - ${APPSETTING_SERVICE_WWW_DOMAIN}
