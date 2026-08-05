@@ -6,9 +6,6 @@ playwright:
     dockerfile: ./templates/dockerfile/playwright
     args:
       APPSETTING_SERVICE_PLAYWRIGHT_BASE_IMAGE: ${APPSETTING_SERVICE_PLAYWRIGHT_BASE_IMAGE}
-  depends_on:
-    www:
-      condition: service_healthy
   environment:
     PLAYWRIGHT_BASE_URL: http://${APPSETTING_SERVICE_WWW_DOMAIN}
   volumes:

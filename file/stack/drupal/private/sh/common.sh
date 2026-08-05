@@ -3,7 +3,10 @@
 # REF: https://getemoji.com/#symbols
 
 function log_running() {
-  echo -e "🔸 $*" | tee -a "$LOG_FILE"
+  echo -e "🚀 $*" | tee -a "$LOG_FILE"
+}
+function log_end_running() {
+  echo -e "✅ $*" | tee -a "$LOG_FILE"
 }
 function log_hook() {
   echo -e "🔺 $*" | tee -a "$LOG_FILE"
@@ -24,11 +27,11 @@ function error() {
 }
 function warning() {
   [ "$*" = "" ] && MESSAGE="WARNING!" || MESSAGE="$*"
-  echo -e "🟧 $MESSAGE" | tee -a "$LOG_FILE"
+  echo -e "🟧 $MESSAGE\n" | tee -a "$LOG_FILE"
 }
 function success() {
   [ "$*" = "" ] && MESSAGE="OK!" || MESSAGE="$*"
-  echo -e "✅ $MESSAGE" | tee -a "$LOG_FILE"
+  echo -e "✅ $MESSAGE\n" | tee -a "$LOG_FILE"
 }
 function checkError() {
   if [ "$OPT_DRYRUN" = false ]
@@ -51,7 +54,7 @@ function cmd() {
     EXIT_CODE=$?
     if [ "$CMD_OUTPUT" != "" ]
     then
-      echo -e "$CMD_OUTPUT" | tee -a "$LOG_FILE"
+      echo "$CMD_OUTPUT" | tee -a "$LOG_FILE"
     fi
   else 
     echo -e "🔹 [DRY-RUN] $CMD" | tee -a "$LOG_FILE"
@@ -140,9 +143,9 @@ then
 else
   if [ "$APPSETTING_SERVICE_WWW_TARGET" != "" ]
   then
-    DRUPAL_ROOT=$APPSETTING_SERVICE_WWW_TARGET/drupal
+    DRUPAL_ROOT=$APPSETTING_SERVICE_WWW_TARGET
   else
-    DRUPAL_ROOT=$(dirname $(dirname $CURRENT_SCRIPT_PATH))/drupal
+    DRUPAL_ROOT=$(dirname $(dirname $CURRENT_SCRIPT_PATH))
   fi
 fi
 [ ! -d $DRUPAL_ROOT ] && error "Not found drupal root: $DRUPAL_ROOT" && exit 1
@@ -212,7 +215,8 @@ fi
 if [ -f $CURRENT_SCRIPT_PATH/_$TO_RUN.sh ]
 then
   START_TIME=$(date +%s)
-  log_running "[$(date +"%Y-%m-%d %H:%M:%S")] Running: $CURRENT_SCRIPT_PATH/common.sh $TO_RUN $ARGS"
+  echo
+  log_running "[$(date +"%Y-%m-%d %H:%M:%S")] Running: $CURRENT_SCRIPT_PATH/common.sh $TO_RUN $ARGS\n"
   hook "startup"
   . $CURRENT_SCRIPT_PATH/_$TO_RUN.sh $ARGS
   EXIT_CODE=$?
@@ -222,7 +226,7 @@ then
   then
     EXIT_STATUS="success"
     EXIT_MESSAGE="[$(date +"%Y-%m-%d %H:%M:%S")] ${TO_RUN^} executed successfully from $(hostname)! ($(printf '%02dm:%02ds\n' $((SEC%3600/60)) $((SEC%60))))"
-    success "$EXIT_MESSAGE"
+    #log_end_running "$EXIT_MESSAGE"
     hook "windup"
   else
     EXIT_STATUS="error"

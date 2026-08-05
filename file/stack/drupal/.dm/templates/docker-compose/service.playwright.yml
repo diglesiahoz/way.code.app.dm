@@ -10,9 +10,6 @@ playwright:
   env_file:
     - ../.env
     - .env
-  depends_on:
-    www:
-      condition: service_healthy
   environment:
     PLAYWRIGHT_BASE_URL: http://${APPSETTING_SERVICE_WWW_DOMAIN}
   volumes:

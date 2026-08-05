@@ -31,7 +31,11 @@
                                 __SOURCE__: files/dummy_image.png
                                 alt: Drupal
                                 title: Drupal
+                                file_uuid: 4ceb37af-24cf-4163-9fea-f1f3df81f366
+                                uuid: 0850e58a-8343-4447-9a0d-1f3e154b7d29
                             field_puzz_header_link:
-                              uri: 'https://local-www.asistea.com'
+                              uri: 'internal:/'
                               title: 'Go home'
-
+                            uuid: 8eb268d5-8801-499a-8300-bf4a4473beaf
+                  uuid: ae2e3756-6aa3-4aec-8111-f8b7e3a9dfb3
+        uuid: fdaf5dbc-a7d3-4fd0-b476-270c186db472

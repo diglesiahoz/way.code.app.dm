@@ -1,0 +1,91 @@
+---
+description: Runtime demo — Docker, Drush, Composer, npm; nunca en el host
+alwaysApply: true
+---
+
+# Runtime demo (obligatorio)
+
+**No ejecutes en el host:** `php`, `drush`, `composer`, `npm` del tema ni scripts Drupal. En este workspace fallan o no existen.
+
+**Contenedor Drupal:** `demo-www`. Código en el contenedor: `/opt/demo/drupal` (mapeado al repo).
+
+## Drush
+
+Ruta completa y URI del sitio local:
+
+```sh
+docker exec demo-www /opt/demo/drupal/vendor/bin/drush --uri https://local-www.demo.com <comando>
+```
+
+Muchos comandos de módulos custom (p. ej. `entity:sync:import`) funcionan también sin `--uri` si el default del contenedor ya apunta al sitio; si hay duda o error de bootstrap, usa siempre `--uri` como arriba.
+
+Ejemplos: `cr -y`, `cim -y`, `entity:sync:import --diff`, `entity:sync:export --diff`.
+
+Tras cambios de tema (PHP/twig), config o `entity_sync`: `drush cr -y`.
+
+## PHP
+
+```sh
+docker exec demo-www php <script o -r '...'>
+```
+
+## Composer
+
+**Siempre** usuario del volumen **`diglesia`** (no root), cwd `/opt/demo/drupal`:
+
+```sh
+docker exec  demo-www bash -c 'cd /opt/demo/drupal && composer <comando>'
+```
+
+El agente debe lanzar `composer install` / `update` así cuando cambie `composer.json` o `composer.lock`, sin pedirlo.
+
+Si `composer require` falla por GitLab privado, alternativa: tarball de drupal.org en `web/modules/contrib` + `drush pm:install`.
+
+## Tema demo (npm)
+
+Ruta: `/opt/demo/drupal/web/themes/custom/demo`.
+
+```sh
+docker exec demo-www npm --prefix /opt/demo/drupal/web/themes/custom/demo run build:dev
+```
+
+Producción: `build` o `build:prod` según el flujo.
+
+Storybook / salida en disco:
+
+```sh
+docker exec  demo-www npm --prefix /opt/demo/drupal/web/themes/custom/demo run build-storybook
+docker exec  demo-www npm --prefix /opt/demo/drupal/web/themes/custom/demo run storybook
+```
+
+## Documentación (Docusaurus)
+
+Contenedor **`demo-doc`**, cwd `/opt/demo/doc`:
+
+```sh
+docker exec -it demo-doc sh -c 'cd /opt/demo/doc && npm <comando>'
+```
+
+## Depuración HTTP
+
+`curl` **dentro** de `demo-www` contra `https://local-www.demo.com` (añade `-k` si hace falta).
+
+## Playwright E2E
+
+Contenedor **`demo-playwright`**, cwd `/opt/demo/test`:
+
+```sh
+docker exec -it demo-playwright npx playwright test
+```
+
+Solo webforms:
+
+```sh
+docker exec -it demo-playwright npx playwright test spec/webform
+```
+
+- **`PLAYWRIGHT_BASE_URL`**: `http://${APPSETTING_SERVICE_WWW_DOMAIN}` (p. ej. `http://local-www.demo.com`), definido en `.dm/docker-compose.yml` y `.dm/docker-compose.dm.yml`. No uses el hostname del contenedor (`demo-www`) como baseURL: Drupal, cookies y los helpers E2E esperan el vhost del sitio.
+- **DNS en Docker**: el servicio `www` lleva un **alias de red** con el mismo dominio (`APPSETTING_SERVICE_WWW_DOMAIN`) para que `demo-playwright` resuelva ese host sin cabecera `Host` manual (Playwright no es fiable con `Host` en `extraHTTPHeaders` salvo `127.0.0.1` / `localhost`; ver `test/playwright.config.ts`).
+- **HTTP entre contenedores**: los tests van por **HTTP** al puerto 80 de `www` (443 no sirve para Playwright → `www` en la red interna).
+- Tras el envío, Drupal suele redirigir a `https://…`; los helpers reescriben esas peticiones a HTTP (`forceHttpStackNavigation`) y sincronizan la cookie de sesión para el mensaje de confirmación.
+- Tras cambiar compose o variables de `playwright` / `www`, recrea desde `.dm/`: `docker compose up -d www playwright` (o el overlay `docker-compose.dm.yml` que uses).
