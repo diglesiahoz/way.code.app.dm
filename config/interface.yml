@@ -163,7 +163,7 @@ dm:
       dump_options:
         required: false
         type: String
-        defaultValue: "--skip-opt --add-drop-table --add-locks --create-options --disable-keys --extended-insert --quick --set-charset --routines --max_allowed_packet=512M"
+        defaultValue: "--skip-opt --add-drop-table --add-locks --create-options --disable-keys --extended-insert --quick --set-charset --routines --no-tablespaces --max_allowed_packet=512M"
   makeDbImport:
     collection: false
     args:
