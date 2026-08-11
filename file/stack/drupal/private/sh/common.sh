@@ -151,7 +151,7 @@ fi
 [ ! -d $DRUPAL_ROOT ] && error "Not found drupal root: $DRUPAL_ROOT" && exit 1
 
 
-REL_PATH_SITES=$(cd $DRUPAL_ROOT && sudo find . -maxdepth 2 -type d -name "sites" | xargs)
+REL_PATH_SITES=$(cd $DRUPAL_ROOT && sudo find . -maxdepth 2 -type d -name "sites" | xargs | awk '{print $1}')
 if [ "$REL_PATH_SITES" = "" ]
 then
   error "Not found sites path"
