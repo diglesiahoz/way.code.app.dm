@@ -1,0 +1,16 @@
+mailpit:
+  container_name: ${APPSETTING_SERVICE_MAILPIT_HOST}
+  hostname: ${APPSETTING_SERVICE_MAILPIT_HOST}
+  build:
+    context: .
+    dockerfile: ./templates/dockerfile/mailpit
+    args:
+      APPSETTING_SERVICE_MAILPIT_BASE_IMAGE: ${APPSETTING_SERVICE_MAILPIT_BASE_IMAGE}
+  labels:
+    - "traefik.enable=true"
+    # Web UI
+    - "traefik.http.routers.${APPSETTING_SERVICE_MAILPIT_HOST}.tls=true"
+    - "traefik.http.routers.${APPSETTING_SERVICE_MAILPIT_HOST}.rule=${APPSETTING_PROXY_SERVICE_MAILPIT_RULE_HOST}"
+    - "traefik.http.services.${APPSETTING_SERVICE_MAILPIT_HOST}.loadbalancer.server.port=8025"
+  networks:
+    - dmproxy

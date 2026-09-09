@@ -1,0 +1,9 @@
+mailpit:
+  container_name: ${APPSETTING_SERVICE_MAILPIT_HOST}
+  hostname: ${APPSETTING_SERVICE_MAILPIT_HOST}
+  build:
+    context: .
+    dockerfile: ./templates/dockerfile/mailpit
+    args:
+      APPSETTING_SERVICE_MAILPIT_BASE_IMAGE: ${APPSETTING_SERVICE_MAILPIT_BASE_IMAGE}
+  ports: [ "1025:8025" ]
