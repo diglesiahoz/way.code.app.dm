@@ -5,19 +5,102 @@
 
 ### Código
 ```yml
-help: Instala sitio Drupal (básico)
+help: Instala sitio Drupal
 example:
-  - '(({}.tmp.proc.sig))'
+  - '(({}.tmp.proc.sig)) basic'
+  - '(({}.tmp.proc.sig)) advanced'
+  - '(({}.tmp.proc.sig)) basic -fyv'
+  - '(({}.tmp.proc.sig)) advanced -fyv'
 task:
   require:
     config:
       - .*(\.local) origin
-    args: {}
+    args:
+      profile:
+        type: String
+        required: true
+        default:
+          - basic
+          - advanced
+        help: Paquete de instalación definido en el perfil (hook install.profiles)
     opt: {}
     settings:
       appsetting.stack: ^drupal
   do:
     - event: origin startup
+    - check:
+        data:
+          - key: '(({}.var.install.profiles))'
+            is: Object
+        'false':
+          - call: exit
+            args:
+              data: >-
+                Origin profile must declare install.profiles (object) in
+                dm.make.drupal[.install] startup
+    - call: var
+      args:
+        key: composer.run
+        value: false
+    - call: var
+      args:
+        key: drush.run
+        value: false
+    - call: var
+      args:
+        key: cim.partial
+        value: false
+    - check:
+        data:
+          - key: '(({}.args.profile))'
+            is: equal
+            value: basic
+        'true':
+          - call: var
+            args:
+              key: composer.run
+              value: '(({}.var.install.profiles.basic.composer_run))'
+          - call: var
+            args:
+              key: drush.run
+              value: '(({}.var.install.profiles.basic.drush_run))'
+          - call: var
+            args:
+              key: cim.partial
+              value: '(({}.var.install.profiles.basic.cim_partial))'
+    - check:
+        data:
+          - key: '(({}.args.profile))'
+            is: equal
+            value: advanced
+        'true':
+          - call: var
+            args:
+              key: composer.run
+              value: '(({}.var.install.profiles.advanced.composer_run))'
+          - call: var
+            args:
+              key: drush.run
+              value: '(({}.var.install.profiles.advanced.drush_run))'
+          - call: var
+            args:
+              key: cim.partial
+              value: '(({}.var.install.profiles.advanced.cim_partial))'
+    - check:
+        data:
+          - key: '(({}.var.composer.run))'
+            is: Array
+        'true':
+          - call: log
+            args:
+              message: 'Install profile: (({}.args.profile))'
+              type: label
+        'false':
+          - call: exit
+            args:
+              data: >-
+                Install profile "(({}.args.profile))" not found in origin
+                install.profiles
     - label: Apagando servicios
       call: exec
       args:
@@ -98,11 +181,10 @@ task:
       args:
         cd: '(({origin}._root))'
         cmd: '(({}.exec)) dm.drush sql-drop -y'
-    - label: Generando password de usuario
-      call: getRandomString
+    - call: var
       args:
-        length: 10
-        pipe: password
+        key: password
+        value: admin
     - label: Instalando Drupal
       call: exec
       args:
@@ -122,13 +204,19 @@ task:
                 args:
                   cd: '(({origin}._root))'
                   cmd: '(({}.exec)) dm.drush -y (())'
-    - label: Importando configuración
-      call: exec
-      args:
-        cd: '(({origin}._root))'
-        cmd: >-
-          (({}.exec)) dm.drush cim --partial
-          --source=(({origin}.appsetting.service.www.target))/drupal/config -y
+    - check:
+        data:
+          - key: '(({}.var.cim.partial))'
+            is: true
+        'true':
+          - label: Importando configuración
+            call: exec
+            args:
+              cd: '(({origin}._root))'
+              cmd: >-
+                (({}.exec)) dm.drush cim --partial
+                --source=(({origin}.appsetting.service.www.target))/drupal/config
+                -y
     - label: Exportando configuración
       call: exec
       args:
@@ -144,16 +232,6 @@ task:
         cd: '(({origin}._root))'
         cmd: '(({}.exec)) dm.drush cron'
         out: true
-    - label: Estableciendo proyecto Git
-      call: exec
-      args:
-        cd: '(({origin}._root))'
-        cmd: >-
-          git init 2>/dev/null && git checkout -b develop && git add . && git
-          config user.name 'dummy' && git config user.email 'dummy@dummy.org' &&
-          git commit -m "Initial commit" && git config --unset user.name && git
-          config --unset user.email
-        out: false
     - label: Estableciendo propietario y permisos
       call: exec
       args:

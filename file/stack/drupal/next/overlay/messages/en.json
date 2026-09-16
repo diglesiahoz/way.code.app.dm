@@ -1,0 +1,46 @@
+{
+  "Meta": {
+    "title": "App",
+    "titleTemplate": "%s | App",
+    "description": "Web app powered by a headless CMS/API backend."
+  },
+  "Nav": {
+    "home": "Home",
+    "dashboard": "Dashboard",
+    "signIn": "Sign in",
+    "language": "Language"
+  },
+  "Home": {
+    "title": "Home",
+    "description": "A Next.js site powered by a Drupal backend.",
+    "empty": "No published articles yet."
+  },
+  "Login": {
+    "title": "Sign in",
+    "intro": "Access your private area. Identity is validated by the backend; this form belongs to the web app.",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "validating": "Validating credentials…",
+    "errorCredentials": "Invalid username or password.",
+    "errorGeneric": "Sign-in could not be completed.",
+    "demoHint": "Local demo: user {username} / password {password}"
+  },
+  "Dashboard": {
+    "title": "Dashboard",
+    "intro": "Private area of the web app. Signed in as {name}{email}.",
+    "signOut": "Sign out",
+    "overview": "Overview",
+    "profileSoon": "Profile (soon)",
+    "ordersSoon": "Orders (soon)",
+    "documentsSoon": "Documents (soon)",
+    "privateDocs": "My documents",
+    "privateDocsIntro": "Published documents you own (or your role can view). Visibility is ownership/role — not draft status.",
+    "published": "Published",
+    "unpublished": "Draft (not visible)",
+    "empty": "No documents for this account.",
+    "missingToken": "Session has no backend access token. Please sign in again.",
+    "loadError": "Could not load private data."
+  }
+}

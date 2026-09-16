@@ -31,13 +31,13 @@ else
     checkError
 
     # log "Building docs..."
-    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/doc install"
+    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/.doc install"
     # checkError
 
-    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/doc run build:doc"
+    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/.doc run build:doc"
     # checkError
 
-    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/doc run build"
+    # cmd "npm --prefix $(dirname $APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR)/.doc run build"
     # checkError
   fi
 

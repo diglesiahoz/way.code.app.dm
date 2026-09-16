@@ -16,7 +16,7 @@
   $APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_TEMP_PATH = (!empty(getenv('APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_TEMP_PATH'))) ? getenv('APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_TEMP_PATH') : '';
   $APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_CONFIG_PATH = (!empty(getenv('APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_CONFIG_PATH'))) ? getenv('APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_CONFIG_PATH') : '';
   $APPSETTING_SERVICE_REDIS_HOST = (!empty(getenv('APPSETTING_SERVICE_REDIS_HOST'))) ? getenv('APPSETTING_SERVICE_REDIS_HOST') : '';
-  $APPSETTING_SERVICE_MAILHOG_HOST = (!empty(getenv('APPSETTING_SERVICE_MAILHOG_HOST'))) ? getenv('APPSETTING_SERVICE_MAILHOG_HOST') : '';
+  $APPSETTING_SERVICE_MAILPIT_HOST = (!empty(getenv('APPSETTING_SERVICE_MAILPIT_HOST'))) ? getenv('APPSETTING_SERVICE_MAILPIT_HOST') : '';
   $APPSETTING_SERVICE_SOLR_HOST = (!empty(getenv('APPSETTING_SERVICE_SOLR_HOST'))) ? getenv('APPSETTING_SERVICE_SOLR_HOST') : '';
 
 # --------
@@ -222,8 +222,27 @@ $config['search_api.server.solr'] = [
         $config['symfony_mailer_lite.settings']['default_transport'] = 'smtp';
         $config['symfony_mailer_lite.symfony_mailer_lite_transport.smtp']['configuration']['user'] = '';
         $config['symfony_mailer_lite.symfony_mailer_lite_transport.smtp']['configuration']['pass'] = '';
-        $config['symfony_mailer_lite.symfony_mailer_lite_transport.smtp']['configuration']['host'] = $APPSETTING_SERVICE_MAILHOG_HOST;
+        $config['symfony_mailer_lite.symfony_mailer_lite_transport.smtp']['configuration']['host'] = $APPSETTING_SERVICE_MAILPIT_HOST;
         $config['symfony_mailer_lite.symfony_mailer_lite_transport.smtp']['configuration']['port'] = '1025';
+      # ---------------------------------
+      # Headless / Next.js (CORS + files)
+      # ---------------------------------
+        $APPSETTING_SERVICE_NEXT_HOST = (!empty(getenv('APPSETTING_SERVICE_NEXT_HOST'))) ? getenv('APPSETTING_SERVICE_NEXT_HOST') : '';
+        $APPSETTING_SERVICE_NEXT_DOMAIN = (!empty(getenv('APPSETTING_SERVICE_NEXT_DOMAIN'))) ? getenv('APPSETTING_SERVICE_NEXT_DOMAIN') : '';
+        if ($APPSETTING_SERVICE_NEXT_HOST !== '' || $APPSETTING_SERVICE_NEXT_DOMAIN !== '') {
+          $headless_services = $base_path . '/services.headless.local.yml';
+          if (file_exists($headless_services)) {
+            $settings['container_yamls'][] = $headless_services;
+          }
+          # Absolute file URLs for JSON:API / next/image (public Traefik host).
+          # Note: $APPSETTING_SERVICE_WWW_DOMAIN may include a trailing ";" for trusted hosts.
+          $www_domain_public = trim((string) getenv('APPSETTING_SERVICE_WWW_DOMAIN'));
+          $www_domain_public = rtrim($www_domain_public, ';');
+          $public_files = trim((string) getenv('APPSETTING_SERVICE_WWW_DRUPAL_FILE_SYSTEM_PUBLIC_PATH'));
+          if ($www_domain_public !== '' && $public_files !== '') {
+            $settings['file_public_base_url'] = 'https://' . $www_domain_public . '/' . $public_files;
+          }
+        }
       break;
     case 'pre':
       # ---------------------

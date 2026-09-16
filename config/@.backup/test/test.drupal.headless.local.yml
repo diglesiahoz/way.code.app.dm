@@ -1,0 +1,139 @@
+_pwd: (({}.process.env.APPSETTING_PROJECTS_PATH))/((_key))
+
+appsetting:
+  env: ((_env))
+  tag: ((_tag))
+  key: ((_key))
+  root: ((_pwd))
+  # Mismo stack que Drupal clásico; headless = servicio next + módulos en el hook
+  stack: drupal
+  wildcard_host:
+    - ((_key))
+  path:
+    backup_db: ((_pwd))/private/db
+  service:
+    db:
+      leap_from: {}
+      base_image: mariadb:11 # [ mariadb:10.3 | mariadb:11 | mysql:8.0.0 ]
+      extra_commands: []
+      name: ((_tag))
+      user: ((_tag))_user
+      pass: ((_tag))_pass
+      conf:
+        db-export:
+          excluded-tables: []
+    pma:
+      base_image: phpmyadmin/phpmyadmin
+      extra_commands: []
+    mailhog:
+      base_image: mailhog/mailhog
+      extra_commands: []
+    next:
+      base_image: node:20-alpine
+      extra_commands: []
+    www:
+      base_image: ubuntu:24.04
+      target: /opt/((_tag))
+      extra_commands: []
+      webserver: nginx # [ nginx | apache2 ]
+      ngrok:
+        token: ""
+      php:
+        release: 8.5
+      composer:
+        release: 2
+      drupal:
+        release: ^11
+        workdir: ((appsetting.service.www.target))/drupal
+        error_level: verbose
+        file_system:
+          config_path: ../config
+          public_path: sites/default/files
+          private_path: sites/default/private
+          temp_path: /tmp
+      curl: http://((_tag))-www
+env:
+  - APPSETTING_DEV=true
+    
+hook:
+  args: {}
+  call: {}
+  event:
+    #dm.init:
+    #  startup:
+    #    - { call: var, args: { key: deploy_all_stack, value: true } }
+    dm.make.drupal:
+      startup:
+        - call: var
+          args:
+            key: install.profiles
+            value:
+              basic:
+                composer_run:
+                  - require drush/drush
+                  - require drupal/next
+                  - require drupal/simple_oauth
+                  - require drupal/consumers
+                drush_run:
+                  - pm:enable consumers
+                  - pm:enable simple_oauth
+                  - pm:enable next
+                  - pm:enable next_jsonapi
+                cim_partial: true
+              advanced:
+                composer_run:
+                  - config extra.enable-patching true
+                  - config extra.patches-file composer.patches.json
+                  - config --no-plugins allow-plugins.cweagans/composer-patches true
+                  - require cweagans/composer-patches
+                  - require drush/drush
+                  - require drupal/admin_toolbar
+                 #- require drupal/ckeditor5_plugin_pack
+                  - require drupal/devel
+                  - require drupal/devel_kint_extras
+                  - require drupal/environment_indicator
+                  - require drupal/gin_toolbar
+                  - require drupal/gin
+                  - require drupal/next
+                  - require drupal/simple_oauth
+                  - require drupal/consumers
+                 #- require drupal/metatag
+                 #- require drupal/masquerade:^2.0@RC
+                 #- require drupal/paragraphs
+                 #- require drupal/pathauto
+                 #- require drupal/redirect
+                 #- require drupal/search_api_solr
+                 #- require drupal/symfony_mailer_lite
+                 #- require drupal/twig_tweak
+                 #- require drupal/viewsreference:^2.0@beta
+                drush_run:
+                  - pm:enable admin_toolbar
+                  - pm:enable admin_toolbar_tools
+                 #- pm:enable ckeditor5_plugin_pack
+                  - pm:enable devel
+                  - pm:enable devel_kint_extras
+                  - pm:enable environment_indicator
+                  - pm:enable consumers
+                  - pm:enable simple_oauth
+                  - pm:enable next
+                  - pm:enable next_jsonapi
+                 #- pm:enable paragraphs
+                  - theme:enable gin
+                  - pm:enable gin_toolbar
+                  - config-set system.theme admin gin
+                  - config-set gin.settings enable_darkmode 0
+                  - config-set gin.settings classic_toolbar horizontal
+                 #- cset locale.settings translation.import_enabled false -y
+                cim_partial: true
+      windup:
+        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/private/sh/common.sh headless_setup\"", out: true } }
+        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.drush uli", out: true } }
+        - label: Estableciendo proyecto Git
+          call: exec
+          args:
+            cd: ((_root))
+            cmd: git init 2>/dev/null && git checkout -b develop && git add . && git config user.name 'dummy' && git config user.email 'dummy@dummy.org' && git commit -m "Initial commit" && git config --unset user.name && git config --unset user.email
+            out: false
+    dm.run:
+      headless.setup:
+        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/private/sh/common.sh headless_setup (({}.optAll))\"", out: true } }

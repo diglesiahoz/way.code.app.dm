@@ -12,14 +12,22 @@ tags: [recetas]
 - Necesario instalar "jq" y "mkcert" en tu host
 :::
 
-1. Modifica el perfil de configuración
+1. Modifica el perfil de configuración (`appsetting.wildcard_host`)
 
-2. Accede al root de la aplicación
+2. Regenera el mapa de way (necesario si el perfil o dominio es nuevo)
 ```console
-cd ~/project/apps/way.code/app/custom/app/dm
-make cert && \
-way core.init && \
-way @dm.test.drupal.local up -v
+way core.init
 ```
 
-3. Modifica /etc/hosts local
+3. Regenera el certificado desde el root de la aplicación dm
+```console
+cd ~/project/apps/way.code/app/custom/app/dm
+make cert
+```
+
+4. Reinicia el proxy para cargar el certificado nuevo
+```console
+way @dm.proxy.local up -fv
+```
+
+5. Añade entradas en `/etc/hosts` local (una por servicio con UI, p.ej. `local-www.`, `local-next.`, `local-pma.`, …)

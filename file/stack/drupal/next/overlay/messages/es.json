@@ -1,0 +1,46 @@
+{
+  "Meta": {
+    "title": "App",
+    "titleTemplate": "%s | App",
+    "description": "Aplicación web impulsada por un CMS/API headless."
+  },
+  "Nav": {
+    "home": "Inicio",
+    "dashboard": "Panel",
+    "signIn": "Iniciar sesión",
+    "language": "Idioma"
+  },
+  "Home": {
+    "title": "Inicio",
+    "description": "Sitio Next.js impulsado por un backend Drupal.",
+    "empty": "Aún no hay artículos publicados."
+  },
+  "Login": {
+    "title": "Iniciar sesión",
+    "intro": "Accede a tu área privada. La identidad se valida en el backend; este formulario pertenece a la aplicación web.",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "validating": "Validando credenciales…",
+    "errorCredentials": "Usuario o contraseña incorrectos.",
+    "errorGeneric": "No se pudo completar el login.",
+    "demoHint": "Demo local: usuario {username} / contraseña {password}"
+  },
+  "Dashboard": {
+    "title": "Panel",
+    "intro": "Área privada de la app web. Autenticado como {name}{email}.",
+    "signOut": "Cerrar sesión",
+    "overview": "Resumen",
+    "profileSoon": "Perfil (próx.)",
+    "ordersSoon": "Pedidos (próx.)",
+    "documentsSoon": "Documentos (próx.)",
+    "privateDocs": "Mis documentos",
+    "privateDocsIntro": "Documentos publicados de los que eres propietario (o que tu rol puede ver). La visibilidad es por ownership/rol — no por borrador.",
+    "published": "Publicado",
+    "unpublished": "Borrador (no visible)",
+    "empty": "No hay documentos para esta cuenta.",
+    "missingToken": "Sesión sin access token del backend. Vuelve a iniciar sesión.",
+    "loadError": "No se pudieron cargar los datos privados."
+  }
+}

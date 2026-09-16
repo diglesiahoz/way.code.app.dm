@@ -23,7 +23,8 @@ task:
           call: exec
           args:
             cmd: >-
-              docker exec -it (({origin}.appsetting.service.www.host)) swaks -s
+              docker exec (({}.var.docker_exec_tty))
+              (({origin}.appsetting.service.www.host)) swaks -s
               (({origin}.appsetting.service.mailhog.host)):1025 --to
               webmaster@(()) --add-header "Subject: Test email" --add-header
               "Content-Type: text/html" --body "<h3 style=\"color:

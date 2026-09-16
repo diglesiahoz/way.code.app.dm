@@ -10,8 +10,8 @@ tags: []
 
 <!-- AUTOGEN:START -->
 
+- [@dm.demo.headless.local](./autogen__@dm_demo_headless_local.md)
+- [@dm.demo.local](./autogen__@dm_demo_local.md)
 - [@dm.proxy.local](./autogen__@dm_proxy_local.md)
-- [@dm.test.drupal.headless.local](./autogen__@dm_test_drupal_headless_local.md)
-- [@dm.test.drupal.local](./autogen__@dm_test_drupal_local.md)
 
 <!-- AUTOGEN:END -->

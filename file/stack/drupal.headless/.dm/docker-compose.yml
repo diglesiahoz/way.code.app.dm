@@ -1,2 +1,0 @@
-volumes: (({}.var.volumes))
-services: (({}.var.services))

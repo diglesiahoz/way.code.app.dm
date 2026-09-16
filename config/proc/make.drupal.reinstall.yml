@@ -20,12 +20,10 @@ task:
         message: "¿Deseas re-instalar Drupal? (Sobreescribe datos)"
         exitIfNegative: true
 
-    # Genera password de usuario
-    - label: Generando password de usuario
-      call: getRandomString
+    - call: var
       args:
-        length: 10
-        pipe: password
+        key: password
+        value: admin
 
     # Instala Drupal
     - label: Instalando Drupal

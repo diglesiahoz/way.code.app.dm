@@ -1,2 +1,4 @@
 cert:
-	$(shell ./file/sh/mkcert.sh)
+	@./file/sh/mkcert.sh
+
+.PHONY: cert

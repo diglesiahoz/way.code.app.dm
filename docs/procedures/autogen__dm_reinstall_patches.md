@@ -37,10 +37,10 @@ task:
           - call: exec
             args:
               cmd: >-
-                docker exec -it --user (({}.user.username))
-                (({origin}.appsetting.service.www.host)) bash -c "composer
-                reinstall \$(jq -r \".extra.patches | keys[]\" composer.json |
-                xargs)"
+                docker exec (({}.var.docker_exec_tty)) --user
+                (({}.user.username)) (({origin}.appsetting.service.www.host))
+                bash -c "composer reinstall \$(jq -r \".extra.patches | keys[]\"
+                composer.json | xargs)"
               out: true
         'false':
           - call: log

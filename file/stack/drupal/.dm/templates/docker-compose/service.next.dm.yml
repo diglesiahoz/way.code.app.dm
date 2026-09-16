@@ -9,13 +9,19 @@ next:
       APPSETTING_GID: ${APPSETTING_GID}
       APPSETTING_UID: ${APPSETTING_UID}
       APPSETTING_SERVICE_NEXT_BASE_IMAGE: ${APPSETTING_SERVICE_NEXT_BASE_IMAGE}
-  env_file: .env
-  working_dir: ${APPSETTING_SERVICE_NEXT_TARGET}
+  env_file:
+    - ../.env
+    - .env
+  working_dir: /next
   volumes:
     - 
       consistency: cached
-      source: ${APPSETTING_SERVICE_NEXT_SOURCE}
-      target: ${APPSETTING_SERVICE_NEXT_TARGET}
+      source: ../next
+      target: /next
+      type: bind
+    -
+      source: ./templates/entrypoint/next.sh
+      target: /docker-entrypoint.next.sh
       type: bind
   healthcheck:
     interval: 1s

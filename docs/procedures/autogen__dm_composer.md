@@ -27,7 +27,7 @@ task:
     - call: exec
       args:
         cmd: >-
-          docker exec --user (({}.user.username)) -it
+          docker exec --user (({}.user.username)) (({}.var.docker_exec_tty))
           (({origin}.appsetting.service.www.host)) composer (({}.args.command))
         out: true
     - event: origin windup
