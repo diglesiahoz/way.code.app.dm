@@ -112,9 +112,9 @@ ARGS=$(echo $ARGS | xargs -n1 | grep -v "$TO_RUN" | xargs)
 # Establece "LOG_FILE"
 if [ "$APPSETTING_SERVICE_WWW_TARGET" != "" ]
 then
-  LOG_DIR=$APPSETTING_SERVICE_WWW_TARGET/private/log
+  LOG_DIR=$APPSETTING_SERVICE_WWW_TARGET/var/log
 else
-  LOG_DIR=$(dirname $CURRENT_SCRIPT_PATH)/log
+  LOG_DIR=$(dirname "$CURRENT_SCRIPT_PATH")/var/log
 fi
 [ ! -d $LOG_DIR ] && error "Not found log dir: $LOG_DIR" && exit 1
 LOG_FILE=$LOG_DIR/$TO_RUN.log
@@ -124,7 +124,8 @@ if [ -f $CURRENT_SCRIPT_PATH/.env ]
 then
   ENV_SOURCE_DIR=$CURRENT_SCRIPT_PATH
 else
-  ENV_SOURCE_DIR=$(dirname $(dirname $CURRENT_SCRIPT_PATH))
+  # sh/ → project root
+  ENV_SOURCE_DIR=$(dirname "$CURRENT_SCRIPT_PATH")
 fi
 if [ -f $ENV_SOURCE_DIR/.env ]
 then
@@ -145,7 +146,7 @@ else
   then
     DRUPAL_ROOT=$APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR
   else
-    DRUPAL_ROOT=$(dirname $(dirname $CURRENT_SCRIPT_PATH))
+    DRUPAL_ROOT=$(dirname "$CURRENT_SCRIPT_PATH")/app/drupal
   fi
 fi
 [ ! -d $DRUPAL_ROOT ] && error "Not found drupal root: $DRUPAL_ROOT" && exit 1

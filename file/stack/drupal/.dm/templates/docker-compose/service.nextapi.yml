@@ -1,0 +1,31 @@
+next:
+  container_name: ${APPSETTING_SERVICE_NEXT_HOST}
+  hostname: ${APPSETTING_SERVICE_NEXT_HOST}
+  build:
+    context: .
+    dockerfile: ./templates/dockerfile/next
+    args:
+      APPSETTING_USER: ${APPSETTING_USER}
+      APPSETTING_GID: ${APPSETTING_GID}
+      APPSETTING_UID: ${APPSETTING_UID}
+      APPSETTING_SERVICE_NEXT_BASE_IMAGE: ${APPSETTING_SERVICE_NEXT_BASE_IMAGE}
+  env_file:
+    - ../.env
+    - .env
+  working_dir: /next
+  volumes:
+    - 
+      consistency: cached
+      source: ../app/next
+      target: /next
+      type: bind
+    -
+      source: ./templates/entrypoint/next.sh
+      target: /docker-entrypoint.next.sh
+      type: bind
+  healthcheck:
+    interval: 1s
+    retries: 120
+    start_period: 2m0s
+    timeout: 2m0s
+  ports: [ "3000:3000" ]

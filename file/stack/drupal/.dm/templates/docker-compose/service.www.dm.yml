@@ -48,6 +48,8 @@ www:
     - "traefik.http.services.${APPSETTING_SERVICE_WWW_HOST}.loadbalancer.server.port=80"
   extra_hosts:
     - "host.docker.internal:host-gateway"
+  dns:
+    - ${APPSETTING_DOCKER_HOST_DNS}
   networks:
     dmproxy:
       aliases:

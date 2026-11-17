@@ -9,7 +9,7 @@
  *
  * Variables: DOC_PROJECT_ROOT, DOC_MD_OUT
  *
- * Excluye: .doc/, contrib, drupal/web/README.md (core), core/, tests/fixtures.
+ * Excluye: .doc/, contrib, app/drupal/web/README.md (core), core/, tests/fixtures.
  * Salida Docusaurus siempre en .md (fuente .mdc → mismo nombre .md).
  */
 
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const ROOT_SEGMENT_ORDER = ['private', 'drupal', 'test', '.dm', '.cursor'];
+const ROOT_SEGMENT_ORDER = ['app', 'sh', 'var', 'test', '.dm', '.cursor'];
 
 const WEB_SEGMENT_ORDER = [
   'modules',
@@ -48,10 +48,11 @@ const SKIP_DIR_NAMES = new Set([
 ]);
 
 const CATEGORY_LABELS = {
+  app: 'app',
   drupal: 'drupal',
+  next: 'next',
   web: 'web',
   recipes: 'recipes',
-  private: 'private',
   test: 'test',
   modules: 'modules',
   themes: 'themes',
@@ -59,6 +60,7 @@ const CATEGORY_LABELS = {
   sites: 'sites',
   custom: 'custom',
   sh: 'sh',
+  var: 'var',
   cursor: 'cursor',
   rules: 'rules',
 };
@@ -66,13 +68,18 @@ const CATEGORY_LABELS = {
 const WEB_SKIP_REGEX = /\/(tests|fixtures|node_modules)\//;
 
 const TOP_LEVEL_CATEGORY = {
-  private: { label: 'private', position: 20, collapsed: false },
-  drupal: { label: 'drupal', position: 30, collapsed: false },
+  app: { label: 'app', position: 20, collapsed: false },
+  sh: { label: 'sh', position: 25, collapsed: true },
+  var: { label: 'var', position: 30, collapsed: true },
   test: { label: 'test', position: 40, collapsed: true },
   // Visible under .doc/md/ (Docusaurus ignores dirs starting with ".")
   dm: { label: 'dm', position: 50, collapsed: true },
   cursor: { label: 'cursor', position: 60, collapsed: true },
 };
+
+function isDrupalWebParts(parts) {
+  return parts[0] === 'app' && parts[1] === 'drupal' && parts[2] === 'web';
+}
 
 function parseArgs(argv) {
   const opts = {
@@ -130,17 +137,15 @@ function comparePathSegments(aParts, bParts) {
     }
 
     if (
-      aParts[0] === 'drupal' &&
-      aParts[1] === 'web' &&
-      parent[0] === 'drupal' &&
-      parent[1] === 'web' &&
+      isDrupalWebParts(aParts) &&
+      isDrupalWebParts(parent) &&
       aSeg === 'custom' &&
       bSeg === 'custom'
     ) {
       return 0;
     }
 
-    if (aParts[0] === 'drupal' && aParts[1] === 'web' && i >= 2) {
+    if (isDrupalWebParts(aParts) && i >= 3) {
       const ra = webSegmentRank(aSeg);
       const rb = webSegmentRank(bSeg);
       if (ra !== rb) return ra - rb;
@@ -204,29 +209,35 @@ function toDocOutRelDir(relDir) {
     .join(path.sep);
 }
 
-/** Filtro único build:doc (sin contrib, sin README core en drupal/web). */
+/** Filtro único build:doc (sin contrib, sin README core en app/drupal/web). */
 function passesBuildDocScope(relDir, fileName) {
   const posix = relDirUsesPosix(relDir);
   const lowerFile = (fileName || '').toLowerCase();
   const isReadme = /^readme\.(md|mdc)$/.test(lowerFile);
   if (posix === '.doc' || posix.startsWith('.doc/') || posix === 'doc' || posix.startsWith('doc/')) return false;
-  if (posix === 'drupal/web' && isReadme) return false;
+  if (posix === 'app/drupal/web' && isReadme) return false;
   if (posix.includes('/contrib/')) return false;
-  if (posix.startsWith('drupal/web/core/') && isReadme) return false;
-  if (posix.startsWith('drupal/web/libraries/')) return false;
+  if (posix.startsWith('app/drupal/web/core/') && isReadme) return false;
+  if (posix.startsWith('app/drupal/web/libraries/')) return false;
   if (WEB_SKIP_REGEX.test(posix)) return false;
 
   if (posix === '') return true;
-  if (posix.startsWith('private/') || posix.startsWith('test/') || posix.startsWith('.dm/')) {
+  if (
+    posix.startsWith('sh/') ||
+    posix.startsWith('var/') ||
+    posix.startsWith('test/') ||
+    posix.startsWith('.dm/')
+  ) {
     return true;
   }
   if (posix === '.cursor' || posix.startsWith('.cursor/')) return true;
-  if (posix.startsWith('drupal/web/modules/custom/')) return true;
-  if (posix.startsWith('drupal/web/themes/custom/')) return true;
-  if (posix.startsWith('drupal/web/profiles/custom/')) return true;
-  if (posix.startsWith('drupal/web/sites/')) return true;
+  if (posix.startsWith('app/drupal/web/modules/custom/')) return true;
+  if (posix.startsWith('app/drupal/web/themes/custom/')) return true;
+  if (posix.startsWith('app/drupal/web/profiles/custom/')) return true;
+  if (posix.startsWith('app/drupal/web/sites/')) return true;
+  if (posix === 'app/next' || posix.startsWith('app/next/')) return true;
   if (posix === 'recipes' || posix.startsWith('recipes/')) return true;
-  if (posix === 'drupal/recipes' || posix.startsWith('drupal/recipes/')) return true;
+  if (posix === 'app/drupal/recipes' || posix.startsWith('app/drupal/recipes/')) return true;
   return false;
 }
 
@@ -584,7 +595,7 @@ function removeStaleSynced(mdRoot, validOutFiles, dryRun, softRemove = false) {
 }
 
 function removeLegacyOutDirs(docDir, dryRun) {
-  for (const legacy of ['md/web', 'md/drupal/web', 'md/.cursor', 'md/.dm']) {
+  for (const legacy of ['md/web', 'md/drupal', 'md/private', 'md/.cursor', 'md/.dm']) {
     const full = path.join(docDir, legacy);
     if (!fs.existsSync(full)) continue;
     if (dryRun) {

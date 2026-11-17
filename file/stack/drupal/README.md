@@ -9,3 +9,21 @@ tags: []
 # ((_name))
 
 > Contenido por defecto del proyecto ((_name))
+
+## Estructura
+
+```text
+proyecto/
+├── .dm/
+├── .doc/
+├── .cursor/
+├── app/
+│   ├── drupal/
+├── recipes/
+├── sh/
+├── test/
+├── var/
+│   ├── db/
+│   └── log/
+└── README.md
+```

@@ -1,0 +1,19 @@
+# check=skip=InvalidDefaultArgInFrom
+
+ARG APPSETTING_SERVICE_NEXTAPI_BASE_IMAGE
+FROM $APPSETTING_SERVICE_NEXTAPI_BASE_IMAGE
+
+# user:
+USER root
+
+ADD ./templates/bashrc /root/.bashrc
+
+(({}.var.extra_commands))
+
+# entrypoint:
+COPY ./templates/entrypoint/nextapi.sh /docker-entrypoint.nextapi.sh
+RUN chmod +x /docker-entrypoint.nextapi.sh
+ENTRYPOINT [ "/docker-entrypoint.nextapi.sh" ]
+
+# user:
+USER node

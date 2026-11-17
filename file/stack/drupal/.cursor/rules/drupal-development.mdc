@@ -1,0 +1,338 @@
+---
+description: "Reglas generales de desarrollo Drupal aplicables a cualquier proyecto."
+alwaysApply: true
+---
+
+# Reglas generales de desarrollo Drupal
+
+Estas reglas son aplicables a cualquier proyecto Drupal independientemente del dominio o aplicación.
+
+## 1. Entorno de trabajo
+
+El agente debe trabajar únicamente sobre el entorno local disponible en el proyecto.
+
+Está prohibido:
+- Conectarse a producción, preproducción, staging, QA o cualquier entorno remoto.
+- Conectarse a servidores o bases de datos remotas.
+- Utilizar SSH, SCP, SFTP o rsync contra servidores remotos.
+- Utilizar VPN para acceder a infraestructura.
+- Acceder a Redis, Elasticsearch/OpenSearch, S3 u otros servicios privados remotos.
+- Ejecutar comandos remotamente.
+
+Si para continuar es necesaria información de un entorno remoto, detenerse y solicitar al usuario que la proporcione.
+
+## 2. Infraestructura
+
+No modificar infraestructura del sistema salvo petición explícita del usuario.
+
+No modificar automáticamente:
+- Nginx
+- Apache
+- PHP-FPM
+- MySQL/MariaDB
+- Redis
+- systemd
+- Firewall
+- DNS
+- SSL/TLS
+- `/etc`
+- `/usr`
+- `/var` fuera del proyecto
+- `/opt` fuera del proyecto
+- Configuración del sistema operativo
+
+Si una solución requiere modificar infraestructura, explicar el motivo, indicar exactamente qué debe cambiarse y no realizarlo automáticamente.
+
+## 3. Operaciones destructivas
+
+No ejecutar operaciones destructivas sin autorización explícita.
+
+Ejemplos:
+```bash
+rm -rf
+drush sql-drop
+drush entity:delete
+drush config-delete
+composer remove
+npm uninstall
+```
+
+No eliminar datos, descartar cambios del usuario ni sobrescribir configuración sin conocer previamente su contenido.
+
+## 4. Git
+
+Git debe utilizarse únicamente en modo lectura.
+
+Operaciones permitidas:
+```bash
+git status
+git branch
+git log
+git diff
+git diff --stat
+git show
+git ls-files
+git rev-parse
+git describe
+```
+
+Operaciones prohibidas:
+```bash
+git add
+git commit
+git push
+git pull
+git fetch
+git merge
+git rebase
+git cherry-pick
+git reset
+git clean
+git checkout
+git switch
+```
+
+El agente nunca debe crear commits, hacer push/pull/fetch, cambiar de rama, hacer merge/rebase, modificar el historial ni descartar cambios.
+
+Si una operación Git es necesaria, explicar al usuario qué debe ejecutar manualmente.
+
+## 5. Inspección antes de modificar
+
+Antes de implementar cualquier funcionalidad:
+1. Inspeccionar la estructura existente.
+2. Identificar módulos relacionados.
+3. Buscar implementaciones similares.
+4. Revisar convenciones del proyecto.
+5. Identificar servicios y componentes reutilizables.
+6. Revisar configuración relacionada.
+7. Revisar tests existentes.
+8. Comprobar si Drupal ya proporciona una solución adecuada.
+9. Identificar conflictos de nombres.
+10. Determinar el mínimo conjunto de archivos a modificar.
+
+## 6. Buenas prácticas Drupal
+
+Seguir las buenas prácticas y estándares de Drupal 11.
+
+Preferir, cuando corresponda:
+- Dependency Injection
+- Service Container
+- Entity API
+- Typed Data API
+- Configuration API
+- Form API
+- Cache API
+- Access API
+- Translation API
+- Render API
+- Events / Event Subscribers
+- Plugins
+- Queue API
+- State API
+- Batch API
+
+No reinventar funcionalidades que Drupal ya proporciona.
+
+## 7. Dependency Injection
+
+Preferir Dependency Injection frente a accesos globales a servicios.
+
+Evitar:
+```php
+\Drupal::service(...)
+```
+
+en lógica de negocio cuando pueda utilizarse inyección de dependencias.
+
+Las dependencias deben ser explícitas.
+
+## 8. Separación de responsabilidades
+
+Mantener separadas:
+- Presentación
+- Controladores
+- Formularios
+- Lógica de aplicación
+- Lógica de negocio
+- Persistencia
+- Infraestructura
+
+Los controladores deben ser delgados.
+
+Evitar lógica de negocio compleja en controladores, Twig o templates.
+
+## 9. Reutilización
+
+Antes de crear una implementación nueva:
+1. Buscar código existente.
+2. Buscar servicios e interfaces existentes.
+3. Buscar componentes existentes.
+4. Buscar patrones utilizados por el proyecto.
+5. Evaluar si pueden reutilizarse o extenderse.
+
+Orden de preferencia:
+```text
+Reutilizar existente
+        ↓
+Extender existente
+        ↓
+Extraer una abstracción reutilizable
+        ↓
+Crear una implementación nueva
+```
+
+## 10. Clean Code
+
+Priorizar:
+- Legibilidad
+- Simplicidad
+- Mantenibilidad
+- Testabilidad
+- Nombres explícitos
+- Dependencias claras
+- Bajo acoplamiento
+- Alta cohesión
+- Responsabilidad única
+
+Evitar:
+- Clases o métodos gigantes
+- Código duplicado
+- Anidamientos innecesarios
+- Strings o números mágicos
+- Estado global oculto
+- Métodos estáticos innecesarios
+- Dependencias implícitas
+- Abstracciones innecesarias
+
+No aplicar patrones de diseño de forma dogmática.
+
+## 11. No crear abstracciones prematuras
+
+No crear interfaces, factories, adapters, managers, DTOs o capas adicionales simplemente porque podrían ser útiles en el futuro.
+
+Una abstracción debe justificarse por una necesidad real.
+
+No diseñar un framework dentro del proyecto.
+
+## 12. No duplicar lógica
+
+No duplicar:
+- Validaciones
+- Permisos
+- Ownership
+- Resolución del usuario actual
+- Transformación de datos
+- Serialización
+- Gestión de errores
+- Reglas de negocio
+
+Si una regla aparece repetidamente, evaluar centralizarla.
+
+## 13. Seguridad
+
+Nunca confiar en datos procedentes del frontend.
+
+El backend debe validar:
+- Autenticación
+- Autorización
+- Ownership
+- Permisos
+- Entrada de datos
+- Valores permitidos
+- Tipos
+- Relaciones
+- Operaciones solicitadas
+
+Aplicar las APIs de seguridad de Drupal cuando corresponda.
+
+## 14. Dependencias externas
+
+Antes de añadir una dependencia Composer o NPM:
+1. Comprobar si Drupal ya proporciona la funcionalidad.
+2. Comprobar si existe una dependencia equivalente en el proyecto.
+3. Comprobar compatibilidad.
+4. Comprobar mantenimiento.
+5. Evaluar impacto arquitectónico.
+6. Evaluar si realmente es necesaria.
+
+Para dependencias relevantes que afecten a la arquitectura, presentar las alternativas antes de implementarlas.
+
+## 15. Cambios enfocados
+
+Modificar únicamente los archivos necesarios para resolver la tarea.
+
+No realizar automáticamente:
+- Refactorizaciones no relacionadas
+- Actualizaciones de dependencias
+- Cambios de formato masivos
+- Reorganizaciones de directorios
+- Limpieza de código no relacionado
+- Cambios de configuración no necesarios
+- Migraciones no solicitadas
+
+## 16. Configuración
+
+Antes de modificar configuración Drupal:
+1. Identificar por qué es necesaria.
+2. Revisar la configuración existente.
+3. Comprobar alternativas.
+4. Evaluar impacto.
+5. Mantener el cambio limitado al objetivo.
+
+## 17. Testing
+
+Utilizar el tipo de test adecuado:
+- Unit
+- Kernel
+- Functional
+- FunctionalJavascript
+- API
+
+Priorizar pruebas de:
+- Reglas de negocio
+- Permisos
+- Ownership
+- Validaciones
+- Casos límite
+- Relaciones
+- Respuestas API
+- Errores
+- Integraciones importantes
+
+No escribir tests únicamente para aumentar cobertura.
+
+## 18. Verificación
+
+Después de implementar:
+1. Ejecutar tests relevantes.
+2. Revisar errores.
+3. Corregir problemas introducidos.
+4. Revisar cambios.
+5. Comprobar que no se modificaron archivos innecesarios.
+
+Si no es posible ejecutar un test, indicar el motivo.
+
+## 19. Código existente
+
+No asumir que el código existente está mal por utilizar una solución diferente.
+
+Antes de sustituir una implementación:
+- Entenderla.
+- Determinar por qué existe.
+- Buscar dependencias.
+- Comprobar usos.
+- Evaluar compatibilidad.
+
+## 20. Comunicación del agente
+
+Para cambios relevantes:
+1. Explicar qué se va a hacer.
+2. Indicar archivos que probablemente se crearán o modificarán.
+3. Identificar decisiones arquitectónicas.
+4. Implementar únicamente el alcance solicitado.
+5. Ejecutar verificaciones.
+6. Resumir cambios.
+7. Indicar problemas encontrados.
+8. Indicar pendientes.
+
+No comenzar automáticamente una segunda funcionalidad importante al terminar la primera.

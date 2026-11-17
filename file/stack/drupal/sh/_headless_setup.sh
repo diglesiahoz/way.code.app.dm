@@ -1,6 +1,6 @@
 #!/bin/bash
 # Bootstrap Drupal headless ↔ front: OAuth keys, scopes, web+preview consumers,
-# Next site, private demo content, next/.env.local
+# Next site, private demo content, app/next/.env.local
 # Usage: common.sh headless_setup
 
 set -euo pipefail
@@ -17,14 +17,15 @@ APP_ENV="${APPSETTING_ENV:-local}"
 PRODUCT="${APPSETTING_TAG:-${APPSETTING_KEY:-app}}"
 PRODUCT=$(echo "$PRODUCT" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')
 
-if [ -n "${APPSETTING_SERVICE_WWW_TARGET:-}" ] && [ -d "${APPSETTING_SERVICE_WWW_TARGET}/next" ]; then
+if [ -n "${APPSETTING_SERVICE_WWW_TARGET:-}" ] && [ -d "${APPSETTING_SERVICE_WWW_TARGET}/app/next" ]; then
   PROJECT_ROOT="${APPSETTING_SERVICE_WWW_TARGET}"
-elif [ -n "${APPSETTING_ROOT:-}" ] && [ -d "${APPSETTING_ROOT}/next" ]; then
+elif [ -n "${APPSETTING_ROOT:-}" ] && [ -d "${APPSETTING_ROOT}/app/next" ]; then
   PROJECT_ROOT="${APPSETTING_ROOT}"
 else
-  PROJECT_ROOT="$(dirname "$(dirname "$CURRENT_SCRIPT_PATH")")"
+  # common.sh sets CURRENT_SCRIPT_PATH to …/sh
+  PROJECT_ROOT="$(dirname "$CURRENT_SCRIPT_PATH")"
 fi
-NEXT_DIR="${PROJECT_ROOT}/next"
+NEXT_DIR="${PROJECT_ROOT}/app/next"
 DRUSH="./vendor/bin/drush"
 SITE_ID="front"
 
@@ -428,7 +429,7 @@ parameters:
     supportsCredentials: true
 EOF
 
-# --- next/.env.local ---
+# --- app/next/.env.local ---
 mkdir -p "$NEXT_DIR"
 log "Writing ${NEXT_DIR}/.env.local"
 cat > "${NEXT_DIR}/.env.local" <<EOF

@@ -10,7 +10,7 @@ appsetting:
   wildcard_host:
     - ((_key))
   path:
-    backup_db: ((_pwd))/private/db
+    backup_db: ((_pwd))/var/db
   service:
     db:
       leap_from: {}
@@ -27,7 +27,6 @@ appsetting:
       extra_commands: []
     mailhog:
       base_image: mailhog/mailhog
-      extra_commands: []
     next:
       base_image: node:20-alpine
       extra_commands: []
@@ -44,7 +43,7 @@ appsetting:
         release: 2
       drupal:
         release: ^11
-        workdir: ((appsetting.service.www.target))/drupal
+        workdir: ((appsetting.service.www.target))/app/drupal
         error_level: verbose
         file_system:
           config_path: ../config
@@ -126,7 +125,7 @@ hook:
                  #- cset locale.settings translation.import_enabled false -y
                 cim_partial: true
       windup:
-        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/private/sh/common.sh headless_setup\"", out: true } }
+        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/sh/common.sh headless_setup\"", out: true } }
         - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.drush uli", out: true } }
         - label: Estableciendo proyecto Git
           call: exec
@@ -136,4 +135,4 @@ hook:
             out: false
     dm.run:
       headless.setup:
-        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/private/sh/common.sh headless_setup (({}.optAll))\"", out: true } }
+        - { call: exec, args: { cmd: "(({}.exec)) ((_config_name)) dm.exec \"((appsetting.service.www.target))/sh/common.sh headless_setup (({}.optAll))\"", out: true } }

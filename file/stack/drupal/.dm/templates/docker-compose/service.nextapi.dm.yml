@@ -1,0 +1,39 @@
+nextapi:
+  container_name: ${APPSETTING_SERVICE_NEXTAPI_HOST}
+  hostname: ${APPSETTING_SERVICE_NEXTAPI_HOST}
+  build:
+    context: .
+    dockerfile: ./templates/dockerfile/nextapi
+    args:
+      APPSETTING_USER: ${APPSETTING_USER}
+      APPSETTING_GID: ${APPSETTING_GID}
+      APPSETTING_UID: ${APPSETTING_UID}
+      APPSETTING_SERVICE_NEXTAPI_BASE_IMAGE: ${APPSETTING_SERVICE_NEXTAPI_BASE_IMAGE}
+  env_file:
+    - ../.env
+    - .env
+  working_dir: /nextapi
+  volumes:
+    -
+      consistency: cached
+      source: ../app/nextapi
+      target: /nextapi
+      type: bind
+    -
+      source: ./templates/entrypoint/nextapi.sh
+      target: /docker-entrypoint.nextapi.sh
+      type: bind
+  healthcheck:
+    interval: 1s
+    retries: 120
+    start_period: 2m0s
+    timeout: 2m0s
+  labels:
+    - "traefik.enable=true"
+    - "traefik.http.routers.${APPSETTING_SERVICE_NEXTAPI_HOST}.tls=true"
+    - "traefik.http.routers.${APPSETTING_SERVICE_NEXTAPI_HOST}.rule=${APPSETTING_PROXY_SERVICE_NEXTAPI_RULE_HOST}"
+    - "traefik.http.services.${APPSETTING_SERVICE_NEXTAPI_HOST}.loadbalancer.server.port=3001"
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  networks:
+    - dmproxy

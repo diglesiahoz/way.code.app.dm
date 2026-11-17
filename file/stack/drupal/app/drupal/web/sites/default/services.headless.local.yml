@@ -1,5 +1,5 @@
 # Loaded automatically on local when APPSETTING_SERVICE_NEXT_* is set (see settings.php).
-# Origins are overwritten by private/sh/_headless_setup.sh with the project Next domain.
+# Origins are overwritten by sh/_headless_setup.sh with the project Next domain.
 parameters:
   cors.config:
     enabled: true

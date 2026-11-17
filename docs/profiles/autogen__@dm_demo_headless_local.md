@@ -10,7 +10,7 @@ appsetting:
   wildcard_host:
     - demoheadless.es
   path:
-    backup_db: ((_root))/private/db
+    backup_db: ((_root))/var/db
   service:
     db:
       leap_from: {}
@@ -46,8 +46,10 @@ appsetting:
     www:
       base_image: 'ubuntu:24.04'
       target: /opt/((_tag))
+      private: /opt/((_tag))
       extra_commands: []
       webserver: nginx
+      document_root: ((appsetting.service.www.drupal.workdir))/web
       ngrok:
         token: 2zEGqBrUcTkkwdQwb5O6JBsH5vm_2bHgGM4nEFZo8SeFnJVNp
       php:
@@ -56,7 +58,7 @@ appsetting:
         release: 2
       drupal:
         release: ^11
-        workdir: ((appsetting.service.www.target))/drupal
+        workdir: ((appsetting.service.www.target))/app/drupal
         error_level: verbose
         file_system:
           config_path: ../config
@@ -69,7 +71,7 @@ env:
   - APPSETTING_DEV=true
 tags:
   files: >-
-    ((_root))/drupal/web/((appsetting.service.www.drupal.file_system.public_path))/
+    ((_root))/app/drupal/web/((appsetting.service.www.drupal.file_system.public_path))/
 hook:
   args: {}
   call:
@@ -242,8 +244,7 @@ hook:
           args:
             cmd: >-
               (({}.exec)) ((_config_name)) dm.exec
-              "((appsetting.service.www.target))/private/sh/common.sh
-              headless_setup"
+              "((appsetting.service.www.target))/sh/common.sh headless_setup"
             out: true
         - call: exec
           args:
@@ -259,13 +260,19 @@ hook:
               'dummy@dummy.org' && git commit -m "Initial commit" && git config
               --unset user.name && git config --unset user.email
             out: false
+        - label: Estableciendo versión Git
+          call: exec
+          args:
+            cd: ((_root))
+            cmd: git tag -a 1.0.0 -m "1.0.0"
+            out: false
     dm.run:
       fix.perm:
         - call: exec
           args:
             cmd: >-
               (({}.exec)) ((_config_name)) dm.exec
-              "((appsetting.service.www.target))/private/sh/common.sh fix_perm
+              "((appsetting.service.www.target))/sh/common.sh fix_perm
               (({}.optAll))"
             out: true
       headless.setup:
@@ -273,8 +280,8 @@ hook:
           args:
             cmd: >-
               (({}.exec)) ((_config_name)) dm.exec
-              "((appsetting.service.www.target))/private/sh/common.sh
-              headless_setup (({}.optAll))"
+              "((appsetting.service.www.target))/sh/common.sh headless_setup
+              (({}.optAll))"
             out: true
       build.doc:
         - call: exec
@@ -305,7 +312,7 @@ hook:
         - call: exec
           args:
             cmd: >-
-              docker exec (({}.var.docker_exec_tty)) ((_key))-playwright npx
-              playwright test
+              docker exec (({}.var.docker_exec_tty))
+              ((appsetting.service.playwright.host)) npx playwright test
             out: true
 ```

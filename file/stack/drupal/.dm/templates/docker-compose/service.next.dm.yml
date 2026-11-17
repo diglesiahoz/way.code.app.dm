@@ -16,7 +16,7 @@ next:
   volumes:
     - 
       consistency: cached
-      source: ../next
+      source: ../app/next
       target: /next
       type: bind
     -

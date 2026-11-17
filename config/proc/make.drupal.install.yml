@@ -175,7 +175,7 @@ task:
       call: exec
       args:
         cd: (({origin}._root))
-        cmd: cp -r drupal/recommended-project/. drupal/ && rm -r drupal/recommended-project
+        cmd: mkdir -p app/drupal && cp -r app/drupal/recommended-project/. app/drupal/ && rm -r app/drupal/recommended-project
 
     # Establece dependencias
     - check:
@@ -249,7 +249,7 @@ task:
             call: exec
             args:
               cd: (({origin}._root))
-              cmd: (({}.exec)) dm.drush cim --partial --source=(({origin}.appsetting.service.www.target))/drupal/config -y
+              cmd: (({}.exec)) dm.drush cim --partial --source=(({origin}.appsetting.service.www.target))/app/drupal/config -y
 
     # Exporta configuración
     - label: Exportando configuración
@@ -262,7 +262,7 @@ task:
     - label: Estableciendo propietario y permisos
       call: exec
       args:
-        cmd: sudo chown -R $(id -u):www-data (({origin}._root))/drupal
+        cmd: sudo chown -R $(id -u):www-data (({origin}._root))/app/drupal
 
     # Ejecuta cron
     - label: Ejecutando cron
@@ -276,11 +276,11 @@ task:
     - label: Estableciendo propietario y permisos
       call: exec
       args:
-        cmd: sudo chmod -R g+w (({origin}._root))/drupal/web/sites/default/files
+        cmd: sudo chmod -R g+w (({origin}._root))/app/drupal/web/sites/default/files
     - label: Estableciendo propietario y permisos
       call: exec
       args:
-        cmd: sudo chmod -R g+w (({origin}._root))/drupal/web/sites/default/private
+        cmd: sudo chmod -R g+w (({origin}._root))/app/drupal/web/sites/default/private
 
     # Lanza evento de fin (perfil: build.doc / setup; git init al final del windup)
     - event: 'origin windup'

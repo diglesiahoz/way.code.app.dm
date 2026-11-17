@@ -40,4 +40,6 @@ www:
     timeout: 2m0s
   extra_hosts:
     - "host.docker.internal:host-gateway"
+  dns:
+    - ${APPSETTING_DOCKER_HOST_DNS}
   ports: [ "80:80", "443:443" ]

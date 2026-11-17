@@ -10,7 +10,7 @@ appsetting:
   wildcard_host:
     - demo.es
   path:
-    backup_db: ((_root))/private/db
+    backup_db: ((_root))/var/db
   service:
     db:
       leap_from: {}
@@ -43,8 +43,10 @@ appsetting:
     www:
       base_image: 'ubuntu:24.04'
       target: /opt/((_tag))
+      private: /opt/((_tag))
       extra_commands: []
       webserver: nginx
+      document_root: ((appsetting.service.www.drupal.workdir))/web
       ngrok:
         token: 2zEGqBrUcTkkwdQwb5O6JBsH5vm_2bHgGM4nEFZo8SeFnJVNp
       php:
@@ -53,7 +55,7 @@ appsetting:
         release: 2
       drupal:
         release: ^11
-        workdir: ((appsetting.service.www.target))/drupal
+        workdir: ((appsetting.service.www.target))/app/drupal
         error_level: verbose
         file_system:
           config_path: ../config
@@ -66,7 +68,7 @@ env:
   - APPSETTING_DEV=true
 tags:
   files: >-
-    ((_root))/drupal/web/((appsetting.service.www.drupal.file_system.public_path))/
+    ((_root))/app/drupal/web/((appsetting.service.www.drupal.file_system.public_path))/
 hook:
   args: {}
   call:
@@ -96,11 +98,11 @@ hook:
           args:
             key: deploy_exclude_stack
             value:
-              - ^next(/|$)
-              - ^private/sh/_headless_setup\.sh$
-              - ^drupal/web/modules/custom/dm_oauth_password(/|$)
-              - ^drupal/web/modules/custom/dm_content_access(/|$)
-              - ^drupal/web/sites/default/services\.headless\.local\.yml$
+              - ^app/next(/|$)
+              - ^sh/_headless_setup\.sh$
+              - ^app/drupal/web/modules/custom/dm_oauth_password(/|$)
+              - ^app/drupal/web/modules/custom/dm_content_access(/|$)
+              - ^app/drupal/web/sites/default/services\.headless\.local\.yml$
       windup: {}
     dm.db.import:
       startup:
@@ -148,11 +150,11 @@ hook:
           args:
             key: deploy_exclude_stack
             value:
-              - ^next(/|$)
-              - ^private/sh/_headless_setup\.sh$
-              - ^drupal/web/modules/custom/dm_oauth_password(/|$)
-              - ^drupal/web/modules/custom/dm_content_access(/|$)
-              - ^drupal/web/sites/default/services\.headless\.local\.yml$
+              - ^app/next(/|$)
+              - ^sh/_headless_setup\.sh$
+              - ^app/drupal/web/modules/custom/dm_oauth_password(/|$)
+              - ^app/drupal/web/modules/custom/dm_content_access(/|$)
+              - ^app/drupal/web/sites/default/services\.headless\.local\.yml$
         - call: var
           args:
             key: install.profiles
@@ -245,26 +247,27 @@ hook:
               'dummy@dummy.org' && git commit -m "Initial commit" && git config
               --unset user.name && git config --unset user.email
             out: false
+        - label: Estableciendo versión Git
+          call: exec
+          args:
+            cd: ((_root))
+            cmd: git tag -a 1.0.0 -m "1.0.0"
+            out: false
     dm.run:
       fix.perm:
         - call: exec
           args:
             cmd: >-
               (({}.exec)) ((_config_name)) dm.exec
-              "((appsetting.service.www.target))/private/sh/common.sh fix_perm
+              "((appsetting.service.www.target))/sh/common.sh fix_perm
               (({}.optAll))"
-            out: true
-      scan:
-        - call: exec
-          args:
-            cmd: '(({}.exec)) ((_config_name)) sonar.scan -v'
             out: true
       test:
         - call: exec
           args:
             cmd: >-
-              docker exec (({}.var.docker_exec_tty)) ((_key))-playwright npx
-              playwright test
+              docker exec (({}.var.docker_exec_tty))
+              ((appsetting.service.playwright.host)) npx playwright test
             out: true
       build.doc:
         - call: exec
@@ -290,49 +293,5 @@ hook:
             cmd: >-
               (({}.exec)) ((_config_name)) dm.exec "npm --prefix
               ((appsetting.service.www.target))/.doc run build"
-            out: true
-      startkit:
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer config
-              repositories.aws_cloudwatch git
-              https://gitlab.opentrends.net/memora/package/drupal/aws-cloudwatch.git
-            out: true
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer config
-              repositories.entity_sync git
-              https://gitlab.opentrends.net/memora/package/drupal/entity-sync.git
-            out: true
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer config
-              repositories.puzz_core git
-              https://gitlab.opentrends.net/memora/package/drupal/puzz-core.git
-            out: true
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer require
-              diglesiahoz/aws_cloudwatch
-            out: true
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer require
-              diglesiahoz/entity_sync
-            out: true
-        - call: exec
-          args:
-            cmd: >-
-              (({}.exec)) ((_config_name)) composer require
-              diglesiahoz/puzz_core
-            out: true
-        - call: exec
-          args:
-            cmd: '(({}.exec)) ((_config_name)) drush en entity_sync -y'
             out: true
 ```

@@ -7,6 +7,8 @@ alwaysApply: true
 
 **No ejecutes en el host:** `php`, `drush`, `composer`, `npm` del tema ni scripts Drupal.
 
+Layout del proyecto: `app/drupal`, `app/next`, `sh/`, `var/{db,log}`, `.doc/`, `.dm/`.
+
 Valores de este proyecto (rellenados en `dm.init`). Fuente de verdad: `.dm/.env` (`APPSETTING_*`).
 
 | Qué | Valor / variable |
@@ -15,7 +17,8 @@ Valores de este proyecto (rellenados en `dm.init`). Fuente de verdad: `.dm/.env`
 | Contenedor doc | `((_tag))-doc` (`APPSETTING_SERVICE_DOC_HOST`) |
 | Contenedor playwright | `((_tag))-playwright` (`APPSETTING_SERVICE_PLAYWRIGHT_HOST`) |
 | Target en contenedor | `((appsetting.service.www.target))` (`APPSETTING_SERVICE_WWW_TARGET`) |
-| Drupal workdir | `((appsetting.service.www.drupal.workdir))` (`APPSETTING_SERVICE_WWW_DRUPAL_WORKDIR`) |
+| Drupal workdir | `((appsetting.service.www.drupal.workdir))` → `…/app/drupal` |
+| Scripts | `((appsetting.service.www.target))/sh/common.sh` |
 | Tema (relativo a workdir) | `((appsetting.service.www.drupal.file_system.theme_path))` |
 | Vhost www | `https://((_env))-www.((appsetting.wildcard_host[0]))` (`APPSETTING_SERVICE_WWW_DOMAIN`) |
 | Usuario volumen | `APPSETTING_USER` en `.dm/.env` |
