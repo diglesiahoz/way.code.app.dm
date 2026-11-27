@@ -2,3 +2,4 @@
 node_modules/*
 # Ignora configuración de entorno
 env.*
+!env.yml
